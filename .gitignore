@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.DS_Store
+
+# Gizli bilgiler (Telegram token) asla commit edilmez
+.env
+
+# Canlı akışın ürettiği geçici veri
+site/data/yeni_ilanlar.json
+
+# Geçici veri dosyaları
+ilanlar_yedek.csv
+ilanlar_yeni.csv
+
+# Node / Next.js
+node_modules/
+.next/
