@@ -65,3 +65,14 @@ export const ilanBul = (id: string) => yukle().idIle.get(id) ?? yeniIlanlar().fi
 export function secenekler(alan: keyof Ilan) {
   return [...new Set(tumIlanlar().map((x) => String(x[alan])))].sort((a, b) => a.localeCompare(b, "tr"));
 }
+
+// Her markanın serileri: { BMW: ["3 Serisi", "5 Serisi"], ... }
+export function markaSerileri() {
+  const harita: Record<string, string[]> = {};
+  for (const x of tumIlanlar()) {
+    const liste = (harita[x.marka] ??= []);
+    if (!liste.includes(x.seri)) liste.push(x.seri);
+  }
+  for (const m in harita) harita[m].sort((a, b) => a.localeCompare(b, "tr"));
+  return harita;
+}

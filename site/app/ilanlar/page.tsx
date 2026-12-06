@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { ListingCard } from "@/components/listing-card";
 import { buttonVariants } from "@/components/ui/button";
-import { secenekler, tumIlanlar, type Ilan } from "@/lib/data";
+import { MarkaSeri } from "@/components/marka-seri";
+import { markaSerileri, secenekler, tumIlanlar, type Ilan } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 const SAYFA_BOYU = 30;
@@ -65,8 +66,7 @@ export default async function IlanlarSayfasi({ searchParams }: { searchParams: P
     <main className="mx-auto grid max-w-[1600px] gap-6 px-4 py-6 md:grid-cols-[250px_1fr] md:px-6">
       <form className="space-y-3 self-start rounded-lg md:sticky md:top-[88px] border border-border bg-card p-4">
         <p className="font-semibold">Filtreler</p>
-        <Secim ad="marka" etiket="Marka" degerler={secenekler("marka")} secili={a.marka} />
-        <Secim ad="seri" etiket="Seri" degerler={secenekler("seri")} secili={a.seri} />
+        <MarkaSeri seriler={markaSerileri()} marka={a.marka} seri={a.seri} />
         <Secim ad="yakit" etiket="Yakıt" degerler={secenekler("yakit")} secili={a.yakit} />
         <Secim ad="vites" etiket="Vites" degerler={secenekler("vites")} secili={a.vites} />
         <Secim ad="il" etiket="İl" degerler={secenekler("il")} secili={a.il} />
