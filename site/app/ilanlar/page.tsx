@@ -27,6 +27,31 @@ function filtrele(ilanlar: Ilan[], a: Arama) {
   );
 }
 
+// Varsayılan sıra: ilan numarasından üretilen sabit bir karışık sıra.
+// Böylece aynı model art arda dizilmez, sayfa yenilense de sıra değişmez.
+function karisikSira(id: string) {
+  let h = 2166136261;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+// Modelleri sırayla dağıtır: Egea, Clio, Corolla, ... sonra yine Egea.
+// Her modelin kendi içindeki sırası da karışıktır.
+function harmanla(ilanlar: Ilan[]) {
+  const gruplar = new Map<string, Ilan[]>();
+  for (const x of [...ilanlar].sort((p, q) => karisikSira(p.id) - karisikSira(q.id))) {
+    const g = gruplar.get(x.seri) ?? [];
+    g.push(x);
+    gruplar.set(x.seri, g);
+  }
+  const listeler = [...gruplar.values()];
+  const sonuc: Ilan[] = [];
+  for (let i = 0; sonuc.length < ilanlar.length; i++) {
+    for (const l of listeler) if (i < l.length) sonuc.push(l[i]);
+  }
+  return sonuc;
+}
+
 const SIRALAMA: Record<string, (a: Ilan, b: Ilan) => number> = {
   ucuz: (a, b) => a.fiyat - b.fiyat,
   pahali: (a, b) => b.fiyat - a.fiyat,
@@ -50,7 +75,9 @@ function Secim({ ad, etiket, degerler, secili }: { ad: string; etiket: string; d
 
 export default async function IlanlarSayfasi({ searchParams }: { searchParams: Promise<Arama> }) {
   const a = await searchParams;
-  const sonuc = filtrele(tumIlanlar(), a).sort(SIRALAMA[a.sirala ?? ""] ?? (() => 0));
+  const filtreli = filtrele(tumIlanlar(), a);
+  const siralama = SIRALAMA[a.sirala ?? ""];
+  const sonuc = siralama ? filtreli.sort(siralama) : harmanla(filtreli);
   const sayfa = Math.max(1, Number(a.sayfa ?? 1));
   const sayfaSayisi = Math.max(1, Math.ceil(sonuc.length / SAYFA_BOYU));
   const gosterilen = sonuc.slice((sayfa - 1) * SAYFA_BOYU, sayfa * SAYFA_BOYU);

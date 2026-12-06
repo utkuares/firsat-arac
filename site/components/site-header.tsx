@@ -35,7 +35,7 @@ export function SiteHeader() {
           <Link href="/ilanlar" className={baglanti(tumunde)}>
             <LayoutGrid className="h-4 w-4" /> Tüm ilanlar
           </Link>
-          <Link href="/ilanlar?sonuc=FIRSAT&sirala=firsat" className={baglanti(firsatta)}>
+          <Link href="/ilanlar?sonuc=FIRSAT" className={baglanti(firsatta)}>
             <Sparkles className="h-4 w-4" /> Fırsatlar
           </Link>
         </div>
