@@ -64,9 +64,9 @@ export default async function IlanDetay({ params }: { params: Promise<{ id: stri
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_400px]">
         <div className="space-y-6">
-          <Card className="bg-muted px-8 py-6">
-            <CarIllustration seri={ilan.seri} kasa={ilan.kasa} renk={ilan.renk} className="mx-auto w-full max-w-xl" />
-            <p className="mt-2 text-center text-xs text-muted-foreground">Temsili çizim. Sentetik ilanlarda fotoğraf yoktur.</p>
+          <Card className="overflow-hidden p-0">
+            <CarIllustration seri={ilan.seri} kasa={ilan.kasa} renk={ilan.renk} className="block w-full" />
+            <p className="px-4 pb-3 text-center text-xs text-muted-foreground">Temsili çizim, gerçek fotoğraf değildir. Bu ilan sentetiktir.</p>
           </Card>
 
           <Card>

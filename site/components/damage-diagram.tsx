@@ -2,22 +2,39 @@
 
 import { useState } from "react";
 
-// Üstten bakış: ön taraf yukarıda. [x, y, genişlik, yükseklik]
-const YERLESIM: Record<string, [number, number, number, number]> = {
-  "Ön Tampon": [50, 10, 100, 22],
-  Kaput: [50, 34, 100, 70],
-  "Sol Ön Çamurluk": [18, 34, 30, 70],
-  "Sağ Ön Çamurluk": [152, 34, 30, 70],
-  "Sol Ön Kapı": [18, 106, 30, 72],
-  "Sağ Ön Kapı": [152, 106, 30, 72],
-  Tavan: [50, 106, 100, 150],
-  "Sol Arka Kapı": [18, 180, 30, 72],
-  "Sağ Arka Kapı": [152, 180, 30, 72],
-  "Sol Arka Çamurluk": [18, 254, 30, 76],
-  "Sağ Arka Çamurluk": [152, 254, 30, 76],
-  Bagaj: [50, 258, 100, 72],
-  "Arka Tampon": [50, 332, 100, 22],
+// Üstten bakış, ön taraf yukarıda. Orijinal çizim: gövde kenarları kavisli,
+// parçalar gerçek yerlerine yakın şekillerde. Sol taraf yazılır, sağ taraf aynalanır.
+const G = 240; // çizim genişliği; aynalama x -> G - x
+
+function aynala(yol: string) {
+  return yol.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${G - Number(x)} ${y}`);
+}
+
+const SOL: Record<string, string> = {
+  "Ön Çamurluk": "M46 70 Q48 56 62 52 L70 66 L74 146 L42 146 L42 96 Q42 80 46 70 Z",
+  "Ön Kapı": "M42 150 L74 150 L80 196 L80 238 L42 238 Z",
+  "Arka Kapı": "M42 242 L80 242 L80 300 L74 322 L42 322 Z",
+  "Arka Çamurluk": "M42 326 L74 326 L76 344 L72 392 Q60 398 50 394 Q42 388 42 372 Z",
 };
+
+const YOLLAR: Record<string, string> = {
+  "Ön Tampon": "M50 50 Q120 6 190 50 L182 62 Q120 28 58 62 Z",
+  Kaput: "M66 64 Q120 36 174 64 L170 146 L70 146 Z",
+  Tavan: "M84 196 Q120 190 156 196 L156 300 Q120 304 84 300 Z",
+  Bagaj: "M80 344 L160 344 L164 390 Q120 400 76 390 Z",
+  "Arka Tampon": "M58 396 Q120 410 182 396 L190 408 Q120 434 50 408 Z",
+};
+for (const [ad, yol] of Object.entries(SOL)) {
+  YOLLAR[`Sol ${ad}`] = yol;
+  YOLLAR[`Sağ ${ad}`] = aynala(yol);
+}
+
+// Camlar ve ayna: tıklanmaz, sadece şekli tamamlar
+const CAMLAR = [
+  "M72 150 Q120 140 168 150 L156 192 Q120 186 84 192 Z", // ön cam
+  "M84 304 Q120 308 156 304 L162 340 L78 340 Z", // arka cam
+];
+const AYNALAR = ["M42 156 L28 150 Q24 158 30 164 L42 166 Z"];
 
 const RENK: Record<string, string> = {
   Orijinal: "#e4ebe6",
@@ -43,24 +60,31 @@ export function DamageDiagram({ parcalar }: { parcalar: Record<string, string> }
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-      <svg viewBox="0 0 200 364" className="mx-auto w-44 shrink-0">
-        {Object.entries(YERLESIM).map(([parca, [x, y, w, h]]) => (
-          <rect
+      <svg viewBox="0 0 240 440" className="mx-auto w-52 shrink-0">
+        {/* Tekerlekler gövdenin altında kalır */}
+        {[[30, 90], [198, 90], [30, 330], [198, 330]].map(([x, y]) => (
+          <rect key={`${x}-${y}`} x={x} y={y} width="12" height="44" rx="4" fill="#2a2d33" />
+        ))}
+        {[...AYNALAR, ...AYNALAR.map(aynala)].map((d) => (
+          <path key={d} d={d} fill="#cbd2da" stroke="#14161a" strokeOpacity="0.25" />
+        ))}
+        {CAMLAR.map((d) => (
+          <path key={d} d={d} fill="#9fb0c2" stroke="#14161a" strokeOpacity="0.25" />
+        ))}
+        {Object.entries(YOLLAR).map(([parca, d]) => (
+          <path
             key={parca}
-            x={x}
-            y={y}
-            width={w}
-            height={h}
-            rx="6"
+            d={d}
             fill={RENK[parcalar[parca]] ?? "#eee"}
             stroke={secili === parca ? "#0a45ff" : "#14161a"}
-            strokeOpacity={secili === parca ? 1 : 0.2}
-            strokeWidth={secili === parca ? 3 : 1.5}
-            className="cursor-pointer"
+            strokeOpacity={secili === parca ? 1 : 0.3}
+            strokeWidth={secili === parca ? 3 : 1.2}
+            strokeLinejoin="round"
+            className="cursor-pointer transition-opacity hover:opacity-80"
             onClick={() => setSecili(parca)}
           >
             <title>{`${parca}: ${parcalar[parca]}`}</title>
-          </rect>
+          </path>
         ))}
       </svg>
 

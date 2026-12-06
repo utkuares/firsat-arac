@@ -11,7 +11,7 @@ export function ListingCard({ ilan }: { ilan: Ilan }) {
   return (
     <Link href={`/ilan/${ilan.id}`} className="group">
       <Card className="overflow-hidden transition-shadow group-hover:shadow-md">
-        <div className="bg-muted px-4 pt-3">
+        <div className="bg-muted">
           <CarIllustration seri={ilan.seri} kasa={ilan.kasa} renk={ilan.renk} className="w-full" />
         </div>
         <div className="space-y-1.5 p-4">

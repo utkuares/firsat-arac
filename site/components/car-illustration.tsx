@@ -1,5 +1,5 @@
 /**
- * Gerçek fotoğraf yerine her model için basit bir yan görünüş çizimi.
+ * Gerçek fotoğraf yerine her model için stüdyo fotoğrafı havasında bir yan görünüş çizimi.
  * Marka logosu yok; sadece oranlar (kaput boyu, tavan çizgisi, yerden yükseklik) modele benzer.
  * Ön taraf sağda. Her şekil, köşeleri yuvarlatılmış bir noktalar listesidir.
  */
@@ -118,18 +118,53 @@ export function CarIllustration({ seri, kasa, renk, className = "" }: { seri: st
   const kapiX = s.camlar.length === 2 ? (s.camlar[0][s.camlar[0].length - 1][0] + s.camlar[1][0][0]) / 2 : null;
   const kemerY = s.camlar[0]?.[0][1] ?? 104;
 
+  // Gradyan kimlikleri: aynı model+renk aynı gradyanı kullanır, çakışma sorun olmaz.
+  const id = `${seri}-${kasa}-${renk}`.replace(/[^a-zA-Z0-9]/g, "");
+
   return (
     <svg viewBox="0 0 400 170" className={className} role="img" aria-label={`${renk} ${seri} ${kasa} çizimi`}>
-      <ellipse cx="205" cy={zemin + 2} rx="180" ry="7" fill="#000" opacity="0.08" />
+      <defs>
+        {/* Stüdyo arka planı: duvar ve zemin */}
+        <linearGradient id={`duvar${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6f7f9" />
+          <stop offset="1" stopColor="#dde0e5" />
+        </linearGradient>
+        <linearGradient id={`zemin${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c9cdd3" />
+          <stop offset="1" stopColor="#e9ebee" />
+        </linearGradient>
+        {/* Gövdeye ışık: üst parlak, alt koyu */}
+        <linearGradient id={`isik${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0.05" />
+          <stop offset="0.6" stopColor="#000" stopOpacity="0.05" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+        </linearGradient>
+        {/* Cam: koyu, çapraz yansımalı */}
+        <linearGradient id={`cam${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#9fb3c8" />
+          <stop offset="0.45" stopColor="#3d4a5a" />
+          <stop offset="0.55" stopColor="#56677a" />
+          <stop offset="1" stopColor="#252d38" />
+        </linearGradient>
+        <radialGradient id={`golge${id}`}>
+          <stop offset="0" stopColor="#000" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="170" fill={`url(#duvar${id})`} />
+      <rect y={zemin - 12} width="400" height={170 - zemin + 12} fill={`url(#zemin${id})`} />
+      <ellipse cx="200" cy={zemin + 1} rx="190" ry="10" fill={`url(#golge${id})`} />
       {s.ekstra === "tavan-rayi" && <rect x="58" y="39" width="156" height="5" rx="2" fill="#2a2d33" />}
       <path d={yuvarla(s.govde, 12)} fill={boya} stroke="#14161a" strokeOpacity="0.3" strokeWidth="1.5" />
+      <path d={yuvarla(s.govde, 12)} fill={`url(#isik${id})`} />
       {/* Alt kısımda hafif gölge */}
       <path d={`M${s.govde[0][0] + 4} ${sonNokta[1] - 8} L${sonNokta[0] - 4} ${sonNokta[1] - 8}`} stroke="#000" strokeOpacity="0.12" strokeWidth="6" />
       {s.ekstra === "tavan-rayi" && (
         <path d={`M${s.govde[0][0]} ${sonNokta[1] - 4} L${sonNokta[0]} ${sonNokta[1] - 4}`} stroke="#2a2d33" strokeWidth="9" />
       )}
       {s.camlar.map((cam, i) => (
-        <path key={i} d={yuvarla(cam, 4)} fill="#bcd6ee" stroke="#14161a" strokeOpacity="0.25" />
+        <path key={i} d={yuvarla(cam, 4)} fill={`url(#cam${id})`} stroke="#14161a" strokeOpacity="0.4" />
       ))}
       {kapiX && <path d={`M${kapiX} ${kemerY} L${kapiX + 2} ${sonNokta[1] - 10}`} stroke="#000" strokeOpacity="0.18" />}
       {kapiX && <rect x={kapiX + 14} y={kemerY + 8} width="12" height="3" rx="1.5" fill="#000" opacity="0.25" />}
@@ -148,8 +183,21 @@ export function CarIllustration({ seri, kasa, renk, className = "" }: { seri: st
         <g key={x}>
           <circle cx={x} cy={zemin - s.r} r={s.r + 4} fill="#1b1d21" opacity="0.9" />
           <circle cx={x} cy={zemin - s.r} r={s.r} fill="#2a2d33" />
-          <circle cx={x} cy={zemin - s.r} r={s.r * 0.55} fill="#c4c9d1" />
-          <circle cx={x} cy={zemin - s.r} r={s.r * 0.15} fill="#8a919c" />
+          <circle cx={x} cy={zemin - s.r} r={s.r * 0.62} fill="#d5d9de" stroke="#6b7280" strokeWidth="1" />
+          {/* Jant kolları */}
+          {[0, 72, 144, 216, 288].map((a) => (
+            <line
+              key={a}
+              x1={x}
+              y1={zemin - s.r}
+              x2={x + Math.cos((a * Math.PI) / 180) * s.r * 0.58}
+              y2={zemin - s.r + Math.sin((a * Math.PI) / 180) * s.r * 0.58}
+              stroke="#7c838d"
+              strokeWidth={s.r * 0.16}
+              strokeLinecap="round"
+            />
+          ))}
+          <circle cx={x} cy={zemin - s.r} r={s.r * 0.14} fill="#4b5058" />
         </g>
       ))}
     </svg>
