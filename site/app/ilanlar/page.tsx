@@ -27,19 +27,21 @@ function filtrele(ilanlar: Ilan[], a: Arama) {
   );
 }
 
-// Varsayılan sıra: ilan numarasından üretilen sabit bir karışık sıra.
-// Böylece aynı model art arda dizilmez, sayfa yenilense de sıra değişmez.
-function karisikSira(id: string) {
+// Varsayılan sıra: ilan numarası + tohumdan (seed) üretilen karışık bir sıra.
+// Her açılışta yeni tohum seçilir, o yüzden ilanların yeri her seferinde değişir.
+// Tohum sayfa linklerinde taşınır; 2. sayfaya geçince aynı ilanlar tekrar gelmez.
+function karisikSira(id: string, tohum: string) {
   let h = 2166136261;
+  for (const c of tohum) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return h >>> 0;
 }
 
 // Modelleri sırayla dağıtır: Egea, Clio, Corolla, ... sonra yine Egea.
 // Her modelin kendi içindeki sırası da karışıktır.
-function harmanla(ilanlar: Ilan[]) {
+function harmanla(ilanlar: Ilan[], tohum: string) {
   const gruplar = new Map<string, Ilan[]>();
-  for (const x of [...ilanlar].sort((p, q) => karisikSira(p.id) - karisikSira(q.id))) {
+  for (const x of [...ilanlar].sort((p, q) => karisikSira(p.id, tohum) - karisikSira(q.id, tohum))) {
     const g = gruplar.get(x.seri) ?? [];
     g.push(x);
     gruplar.set(x.seri, g);
@@ -74,10 +76,12 @@ function Secim({ ad, etiket, degerler, secili }: { ad: string; etiket: string; d
 }
 
 export default async function IlanlarSayfasi({ searchParams }: { searchParams: Promise<Arama> }) {
-  const a = await searchParams;
+  const a = { ...(await searchParams) };
+  // Adreste tohum yoksa (yeni açılış, yenileme, filtre) yenisini üret
+  a.tohum ??= Math.random().toString(36).slice(2, 8);
   const filtreli = filtrele(tumIlanlar(), a);
   const siralama = SIRALAMA[a.sirala ?? ""];
-  const sonuc = siralama ? filtreli.sort(siralama) : harmanla(filtreli);
+  const sonuc = siralama ? filtreli.sort(siralama) : harmanla(filtreli, a.tohum);
   const sayfa = Math.max(1, Number(a.sayfa ?? 1));
   const sayfaSayisi = Math.max(1, Math.ceil(sonuc.length / SAYFA_BOYU));
   const gosterilen = sonuc.slice((sayfa - 1) * SAYFA_BOYU, sayfa * SAYFA_BOYU);
